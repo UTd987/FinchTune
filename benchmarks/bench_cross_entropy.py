@@ -11,7 +11,9 @@ from finchtune.kernels.cross_entropy import cross_entropy_reference, fused_linea
 
 assert torch.cuda.is_available(), "Benchmark needs a CUDA GPU."
 N, H, V = 8192, 4096, 128256
-DTYPE = torch.bfloat16
+from finchtune.hardware import default_dtype
+DTYPE = default_dtype()                     # bf16 on Ampere+, fp16 on T4 (bf16 is emulated there)
+print(f"dtype: {DTYPE}")
 
 
 def standard(h, w, y):

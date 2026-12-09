@@ -12,7 +12,9 @@ from finchtune.kernels.rope import fast_rope, rope_cos_sin, rope_reference
 assert torch.cuda.is_available(), "Benchmark needs a CUDA GPU (try free Colab T4)."
 
 B, H, HKV, D = 4, 32, 8, 128
-DTYPE = torch.bfloat16
+from finchtune.hardware import default_dtype
+DTYPE = default_dtype()                     # bf16 on Ampere+, fp16 on T4 (bf16 is emulated there)
+print(f"dtype: {DTYPE}")
 
 
 def setup(S, grad):

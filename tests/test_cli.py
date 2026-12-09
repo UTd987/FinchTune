@@ -60,3 +60,14 @@ def test_train_end_to_end(tmp_path, tiny_dir, fmt):
     b = AutoModelForCausalLM.from_pretrained(tmp_path / "exp" / "merged", dtype=torch.float32)
     for (n, p), (_, q) in zip(a.named_parameters(), b.named_parameters()):
         torch.testing.assert_close(p, q, msg=n)
+
+
+def test_supports_bf16_uses_compute_capability(monkeypatch):
+    """T4 (7.5) reports is_bf16_supported()=True (emulated) but must get fp16."""
+    from finchtune import hardware
+    monkeypatch.setattr(torch.cuda, "is_available", lambda: True)
+    monkeypatch.setattr(torch.version, "hip", None)
+    for cap, bf16 in [((7, 5), False), ((8, 0), True), ((8, 9), True), ((9, 0), True), ((6, 1), False)]:
+        monkeypatch.setattr(torch.cuda, "get_device_capability", lambda *a, c=cap: c)
+        assert hardware.supports_bf16() is bf16, cap
+        assert hardware.default_dtype() == (torch.bfloat16 if bf16 else torch.float16)

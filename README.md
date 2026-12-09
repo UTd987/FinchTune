@@ -106,7 +106,7 @@ First-step loss is identical (13.4601 vs 13.4600). Today the win is **memory, no
 | SwiGLU / GeGLU (8k × 14336) | 6.7–6.9x | 5.4x | 3.29 → 0.94 GB |
 | Linear + cross-entropy (8k tokens × 128k vocab) | fwd+bwd 1.06x | | **12.6 → 1.4 GB** (standard nearly OOMs on 15 GB) |
 
-Reproduce: [`notebooks/02_benchmarks.ipynb`](notebooks/02_benchmarks.ipynb).
+These numbers were measured in **bf16, which the T4 only emulates**. The benchmarks now pick fp16 on pre-Ampere GPUs (`finchtune.hardware.default_dtype()`); T4 numbers will be updated after a re-run. Reproduce: [`notebooks/02_benchmarks.ipynb`](notebooks/02_benchmarks.ipynb).
 
 ## What's verified (and what isn't yet)
 

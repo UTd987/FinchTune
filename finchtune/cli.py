@@ -16,6 +16,8 @@ import json
 import os
 import sys
 
+from .hardware import supports_bf16
+
 
 def _load_dataset(spec, split="train"):
     from datasets import load_dataset
@@ -66,7 +68,8 @@ def cmd_info(args):
         "transformers": transformers.__version__, "peft": peft.__version__,
         "cuda": torch.cuda.is_available(),
         "gpu": torch.cuda.get_device_name(0) if torch.cuda.is_available() else None,
-        "bf16": torch.cuda.is_available() and torch.cuda.is_bf16_supported(),
+        "bf16": supports_bf16(),
+        "compute_capability": ".".join(map(str, torch.cuda.get_device_capability())) if torch.cuda.is_available() else None,
         "llama.cpp": str(find_llama_cpp() or "not found (finchtune.export.install_llama_cpp())"),
     }
     try:
@@ -89,7 +92,7 @@ def cmd_train(args):
     if args.max_samples:
         ds = ds.select(range(min(args.max_samples, len(ds))))
 
-    bf16 = torch.cuda.is_available() and torch.cuda.is_bf16_supported()
+    bf16 = supports_bf16()
     fp16 = torch.cuda.is_available() and not bf16
     cfg = SFTConfig(
         output_dir=args.out, per_device_train_batch_size=args.batch_size,

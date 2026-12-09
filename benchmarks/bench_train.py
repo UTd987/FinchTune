@@ -30,7 +30,8 @@ def build(args, finch):
         from tiny_models import tiny_model
         model = tiny_model("llama", num_hidden_layers=4)
     else:
-        dtype = torch.bfloat16 if torch.cuda.is_bf16_supported() else torch.float16
+        from finchtune.hardware import default_dtype
+        dtype = default_dtype()                         # fp16 on T4 (bf16 is emulated there)
         model = AutoModelForCausalLM.from_pretrained(args.model, dtype=dtype, device_map="cuda")
     model.config.use_cache = False
     enable = getattr(model, "activation_checkpointing_enable", None)
@@ -98,7 +99,9 @@ def main():
 
     base = run(args, finch=False)
     fast = run(args, finch=True)
-    print(f"\nmodel={'tiny' if args.tiny else args.model} batch={args.batch} seq={args.seq} steps={args.steps}")
+    from finchtune.hardware import default_dtype
+    dt = "float32" if args.tiny else str(default_dtype()).replace("torch.", "")
+    print(f"\nmodel={'tiny' if args.tiny else args.model} dtype={dt} batch={args.batch} seq={args.seq} steps={args.steps}")
     print(f"{'':>14} {'tokens/s':>10} {'peak GB':>8}")
     print(f"{'HF + PEFT':>14} {base[0]:>10.0f} {base[1]:>8.2f}")
     print(f"{'finchtune':>14} {fast[0]:>10.0f} {fast[1]:>8.2f}")

@@ -9,7 +9,7 @@ import torch
 
 from finchtune.export import find_llama_cpp, merge_lora, save_gguf, save_lora, save_merged
 from finchtune.patcher import original_rope
-from tiny_models import batch, randomize_lora_B, tiny_model
+from tiny_models import batch, randomize_lora_B, sp_tokenizer, tiny_model
 
 TARGETS = ["q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj"]
 
@@ -68,18 +68,7 @@ def test_save_lora_reload(tmp_path):
 # ------------------------------------------------------------------ GGUF (needs llama.cpp)
 
 def _sp_tokenizer(tmp):
-    spm = pytest.importorskip("sentencepiece")
-    from transformers import LlamaTokenizer
-    random.seed(0)
-    syl = ["ka", "ri", "to", "fin", "ch", "tu", "ne", "lo", "ra", "mi", "so", "pe", "da", "gu", "zen"]
-    words = ["".join(random.choice(syl) for _ in range(random.randint(1, 3))) for _ in range(2000)]
-    corpus = tmp / "corpus.txt"
-    corpus.write_text("\n".join(" ".join(random.choice(words) for _ in range(12)) for _ in range(3000)))
-    d = tmp / "tok"
-    d.mkdir()
-    spm.SentencePieceTrainer.train(input=str(corpus), model_prefix=str(d / "tokenizer"), vocab_size=320,
-                                   model_type="bpe", bos_id=1, eos_id=2, unk_id=0, pad_id=-1, minloglevel=2)
-    return LlamaTokenizer.from_pretrained(str(d))
+    return sp_tokenizer(tmp)
 
 
 llama_cpp = find_llama_cpp()

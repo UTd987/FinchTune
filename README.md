@@ -25,7 +25,7 @@ Darwin's finches adapted to their environment. Fine-tuning adapts a model. Hence
 | 7 | **4-bit QLoRA** (NF4 quantizer + Triton dequant, bit-exact vs bitsandbytes) | ✅ |
 | 8 | **Offloaded gradient checkpointing** (layer inputs in pinned CPU RAM) | ✅ |
 | 9 | **Export**: LoRA / merged safetensors / GGUF (llama.cpp output == HF, tested) | ✅ |
-| 10 | GRPO (RL) on top of TRL | ⬜ |
+| 10 | **GRPO** (own readable loop + TRL wrapper; learns on a toy reward, tested) | ✅ |
 | 11 | `finch` CLI + Colab notebooks | ⬜ |
 
 **v0.1 launch bar:** milestones 0–6. Show a 1B model LoRA on a free Colab T4 that runs measurably faster than plain PEFT.
@@ -57,6 +57,15 @@ save_merged(model, tok, "out/merged")               # HF safetensors, LoRA merge
 save_gguf(model, tok, "out/gguf", quant="q4_k_m")  # llama.cpp / Ollama / LM Studio
 ```
 
+Reinforcement learning (GRPO):
+
+```python
+from finchtune.rl import GRPOLoop, GRPOConfig
+def correct(prompts, completions): return [1.0 if "42" in c else 0.0 for c in completions]
+loop = GRPOLoop(model, tok, [correct], GRPOConfig(group_size=8))
+for batch in prompt_batches: loop.step(batch)
+```
+
 Or patch any HF model you already have: `finchtune.patch_model(model)`.
 
 Individual kernels:
@@ -78,6 +87,7 @@ finchtune/model.py   FinchModel.from_pretrained / add_lora
 finchtune/quant.py   NF4 4-bit quantizer, Triton dequant, Linear4bit
 finchtune/checkpoint.py  gradient checkpointing with CPU offload
 finchtune/export.py  merge LoRA, save safetensors, GGUF via llama.cpp
+finchtune/rl/        GRPO: loss, advantages, chunked log-probs, training loop
 tests/               correctness vs PyTorch (fwd + bwd)
 benchmarks/          speed vs PyTorch eager
 docs/                one write-up per kernel: the math, the trick, the gotchas

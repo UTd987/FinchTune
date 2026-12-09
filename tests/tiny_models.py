@@ -36,3 +36,23 @@ def randomize_lora_B(model, seed=2):
         if "lora_B" in n:
             with torch.no_grad():
                 p.copy_(torch.randn(p.shape, generator=g) * 0.05)
+
+
+def sp_tokenizer(tmp):
+    """Train a 320-token sentencepiece BPE tokenizer (matches tiny_model vocab)."""
+    import random
+    from pathlib import Path
+    import pytest
+    spm = pytest.importorskip("sentencepiece")
+    tmp = Path(tmp)
+    from transformers import LlamaTokenizer
+    random.seed(0)
+    syl = ["ka", "ri", "to", "fin", "ch", "tu", "ne", "lo", "ra", "mi", "so", "pe", "da", "gu", "zen"]
+    words = ["".join(random.choice(syl) for _ in range(random.randint(1, 3))) for _ in range(2000)]
+    corpus = tmp / "corpus.txt"
+    corpus.write_text("\n".join(" ".join(random.choice(words) for _ in range(12)) for _ in range(3000)))
+    d = tmp / "tok"
+    d.mkdir()
+    spm.SentencePieceTrainer.train(input=str(corpus), model_prefix=str(d / "tokenizer"), vocab_size=320,
+                                   model_type="bpe", bos_id=1, eos_id=2, unk_id=0, pad_id=-1, minloglevel=2)
+    return LlamaTokenizer.from_pretrained(str(d))

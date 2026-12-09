@@ -19,7 +19,7 @@ Darwin's finches adapted to their environment. Fine-tuning adapts a model. Hence
 | 1 | **Fused RMSNorm** (fwd + bwd) | ✅ |
 | 2 | **Fused RoPE** (fwd + bwd, GQA, packed positions) | ✅ |
 | 3 | **Fused SwiGLU / GeGLU** (silu, gelu, gelu-tanh; fwd + bwd) | ✅ |
-| 4 | Chunked cross-entropy (never materialize full logits) | ⬜ |
+| 4 | **Chunked cross-entropy** (Triton CE + fused linear CE, no full logits) | ✅ |
 | 5 | Fused LoRA MLP w/ custom autograd | ⬜ |
 | 6 | Model patcher: swap layers into HF Llama/Qwen | ⬜ |
 | 7 | 4-bit QLoRA (NF4 dequant kernel) | ⬜ |
@@ -38,6 +38,7 @@ pytest -q                               # runs on CPU via Triton interpreter if 
 python benchmarks/bench_rms_norm.py     # needs a CUDA GPU
 python benchmarks/bench_rope.py
 python benchmarks/bench_glu.py
+python benchmarks/bench_cross_entropy.py
 ```
 
 ```python

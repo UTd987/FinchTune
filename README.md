@@ -2,97 +2,114 @@
 
 **Fast LLM fine-tuning you can read in a weekend.**
 
-Unsloth proved that hand-written GPU kernels make fine-tuning ~2x faster with far less memory. It is also 330k+ lines.
-finchtune aims for the same core wins in **under 5k lines**, where every kernel comes with:
+[![tests](https://github.com/UTd987/FinchTune/actions/workflows/tests.yml/badge.svg)](https://github.com/UTd987/FinchTune/actions/workflows/tests.yml)
 
-- a plain PyTorch reference it is tested against
-- a benchmark that shows the speedup
-- a short write-up in `docs/` explaining the math
+Hand-written GPU kernels make LoRA fine-tuning faster and leaner (Unsloth proved it), but production codebases for this run to hundreds of thousands of lines. finchtune does the core of it in **about 2,000 lines of Python + Triton**, and every piece comes with:
+
+- **a reference** in plain PyTorch it is tested against (forward *and* gradients)
+- **a benchmark** script
+- **a write-up** in [`docs/`](docs/) with the math, the trick, the gotchas, and exercises
 
 Darwin's finches adapted to their environment. Fine-tuning adapts a model. Hence the name.
 
-## Status
-
-| # | Milestone | Status |
-|---|-----------|--------|
-| 0 | **Baseline bench**: HF+PEFT vs finchtune LoRA training (`bench_train.py`) | ✅ (run on GPU for numbers) |
-| 1 | **Fused RMSNorm** (fwd + bwd) | ✅ |
-| 2 | **Fused RoPE** (fwd + bwd, GQA, packed positions) | ✅ |
-| 3 | **Fused SwiGLU / GeGLU** (silu, gelu, gelu-tanh; fwd + bwd) | ✅ |
-| 4 | **Chunked cross-entropy** (Triton CE + fused linear CE, no full logits) | ✅ |
-| 5 | **Fused LoRA** (linear + MLP, custom autograd, recomputes big activations) | ✅ |
-| 6 | **Model patcher** (Llama, Mistral, Qwen2, Qwen3; verified vs HF/PEFT grads) | ✅ |
-| 7 | **4-bit QLoRA** (NF4 quantizer + Triton dequant, bit-exact vs bitsandbytes) | ✅ |
-| 8 | **Offloaded gradient checkpointing** (layer inputs in pinned CPU RAM) | ✅ |
-| 9 | **Export**: LoRA / merged safetensors / GGUF (llama.cpp output == HF, tested) | ✅ |
-| 10 | **GRPO** (own readable loop + TRL wrapper; learns on a toy reward, tested) | ✅ |
-| 11 | `finch` CLI + Colab notebooks | ⬜ |
-
-**v0.1 launch bar:** milestones 0–6. Show a 1B model LoRA on a free Colab T4 that runs measurably faster than plain PEFT.
-
-## Quickstart
+## Install
 
 ```bash
-pip install -e ".[dev]"
-pytest -q                               # runs on CPU via Triton interpreter if no GPU
-python benchmarks/bench_rms_norm.py     # needs a CUDA GPU
-python benchmarks/bench_rope.py
-python benchmarks/bench_glu.py
-python benchmarks/bench_cross_entropy.py
-python benchmarks/bench_train.py --model Qwen/Qwen2.5-0.5B   # the headline number
+pip install "finchtune[train] @ git+https://github.com/UTd987/FinchTune.git"
+finch info
 ```
+
+Or open a notebook on a free Colab T4:
+
+| Notebook | What it does |
+|---|---|
+| [01 Quickstart SFT](notebooks/01_quickstart_sft.ipynb) | QLoRA Qwen2.5-0.5B on Alpaca → chat → GGUF |
+| [02 Benchmarks](notebooks/02_benchmarks.ipynb) | GPU test suite + every benchmark + HF-vs-finchtune training |
+| [03 GRPO on GSM8K](notebooks/03_grpo_gsm8k.ipynb) | reinforcement learning with correctness + format rewards |
+
+## Use it
+
+**Command line**
+
+```bash
+finch train --model Qwen/Qwen2.5-0.5B-Instruct --data my_data.jsonl --4bit \
+            --out runs/my-model --save lora gguf:q4_k_m
+finch export --base Qwen/Qwen2.5-0.5B-Instruct --adapter runs/my-model/lora --save merged
+```
+
+`--data` takes a local `.jsonl/.json/.csv/.parquet` file or a Hub dataset whose rows are `{"messages": [...]}`, `{"prompt", "completion"}` or `{"text"}`.
+
+**Python**
 
 ```python
 from finchtune import FinchModel
-model, tok = FinchModel.from_pretrained("Qwen/Qwen2.5-0.5B", load_in_4bit=True)  # loads, 4-bit, patches
-model = FinchModel.add_lora(model, r=16)                        # LoRA + offloaded checkpointing
-loss = model(**batch).loss                                       # fused CE, no full logits
+model, tok = FinchModel.from_pretrained("Qwen/Qwen2.5-0.5B", load_in_4bit=True)  # NF4 + patched kernels
+model = FinchModel.add_lora(model, r=16)       # LoRA + CPU-offloaded gradient checkpointing
+loss = model(**batch).loss                      # fused linear cross-entropy, no full logits
 ```
 
-Export:
+Works with TRL's `SFTTrainer` / `GRPOTrainer`. Pass `gradient_checkpointing=False` there, since finchtune's is already on. To patch any HF model you already have, call `finchtune.patch_model(model)`.
+
+**Export**
 
 ```python
-from finchtune.export import save_merged, save_gguf
-save_merged(model, tok, "out/merged")               # HF safetensors, LoRA merged
+from finchtune.export import save_lora, save_merged, save_gguf
+save_lora(model, "out/lora")                        # adapters only
+save_merged(model, tok, "out/merged")               # HF safetensors, LoRA merged (also from 4-bit)
 save_gguf(model, tok, "out/gguf", quant="q4_k_m")  # llama.cpp / Ollama / LM Studio
 ```
 
-Reinforcement learning (GRPO):
+**Reinforcement learning (GRPO)**
 
 ```python
 from finchtune.rl import GRPOLoop, GRPOConfig
 def correct(prompts, completions): return [1.0 if "42" in c else 0.0 for c in completions]
 loop = GRPOLoop(model, tok, [correct], GRPOConfig(group_size=8))
-for batch in prompt_batches: loop.step(batch)
+for prompts in prompt_batches:
+    loop.step(prompts)
 ```
 
-Or patch any HF model you already have: `finchtune.patch_model(model)`.
+## What's inside
 
-Individual kernels:
+| # | Piece | Where | Write-up |
+|---|---|---|---|
+| 1 | Fused RMSNorm (fwd + bwd) | `kernels/rms_norm.py` | [01](docs/01-rms-norm.md) |
+| 2 | Fused RoPE (GQA, packed positions, stride-aware) | `kernels/rope.py` | [02](docs/02-rope.md) |
+| 3 | Fused SwiGLU / GeGLU (silu, gelu, gelu-tanh) | `kernels/glu.py` | [03](docs/03-glu.md) |
+| 4 | Chunked cross-entropy + fused linear CE | `kernels/cross_entropy.py` | [04](docs/04-cross-entropy.md) |
+| 5 | LoRA with hand-written autograd, fused LoRA MLP | `lora.py` | [05](docs/05-lora.md) |
+| 6 | HF model patcher (Llama, Mistral, Qwen2, Qwen3) | `patcher.py` | [06](docs/06-patcher.md) |
+| 7 | 4-bit NF4 quantizer + Triton dequant (QLoRA) | `quant.py` | [07](docs/07-nf4.md) |
+| 8 | Gradient checkpointing with CPU offload | `checkpoint.py` | [08](docs/08-offloaded-checkpointing.md) |
+| 9 | Export: LoRA, merged, GGUF | `export.py` | [09](docs/09-export.md) |
+| 10 | GRPO: loss variants, readable loop, TRL wrapper | `rl/grpo.py` | [10](docs/10-grpo.md) |
+| 11 | `finch` CLI + Colab notebooks | `cli.py`, `notebooks/` | this README |
 
-```python
-from finchtune.kernels import rms_norm, fast_rope, swiglu
-y = rms_norm(x, weight, eps=1e-6)       # drop-in, differentiable
-q, k = fast_rope(q, k, cos, sin)        # drop-in for HF apply_rotary_pos_emb
-h = swiglu(gate_proj(x), up_proj(x))    # = silu(gate) * up
+## What's verified (and what isn't yet)
+
+Verified by the test suite (100+ tests):
+- Every kernel matches PyTorch in forward and backward.
+- Patched Llama, Mistral, Qwen2 and Qwen3 match unpatched HF/PEFT on loss and every gradient, in full fine-tune and LoRA, patched before or after PEFT. Greedy generation is identical.
+- A guard test fails if any fast path silently falls back to HF code.
+- NF4 quantization is **bit-identical to bitsandbytes**.
+- Offloaded checkpointing gives the same gradients as no checkpointing.
+- A GGUF export run in **llama.cpp produces the same greedy text as HF**. That covers the Q/K permutation and the tokenizer.
+- GRPO **learns**: on a toy reward, mean reward goes from 0.27 to about 0.9 in 30 steps.
+- The CLI trains, saves and re-exports, end to end.
+
+**Not yet measured:** GPU speed and memory numbers. The tests run on CPU through Triton's interpreter, which checks correctness only. Run [`notebooks/02_benchmarks.ipynb`](notebooks/02_benchmarks.ipynb) on a GPU to get them. The bf16 GPU tests are skipped on CPU.
+
+## Develop
+
+```bash
+git clone https://github.com/UTd987/FinchTune && cd FinchTune
+pip install -e ".[train,dev]"
+pytest -q                                   # CPU works (Triton interpreter); GPU runs compiled kernels
+python benchmarks/bench_train.py --model Qwen/Qwen2.5-0.5B   # GPU: HF+PEFT vs finchtune
 ```
 
-## Layout
-
-```
-finchtune/kernels/   Triton kernels (one file each, reference impl alongside)
-finchtune/lora.py    LoRA linear + fused LoRA MLP (hand-written autograd)
-finchtune/patcher.py swaps kernels into HF models
-finchtune/model.py   FinchModel.from_pretrained / add_lora
-finchtune/quant.py   NF4 4-bit quantizer, Triton dequant, Linear4bit
-finchtune/checkpoint.py  gradient checkpointing with CPU offload
-finchtune/export.py  merge LoRA, save safetensors, GGUF via llama.cpp
-finchtune/rl/        GRPO: loss, advantages, chunked log-probs, training loop
-tests/               correctness vs PyTorch (fwd + bwd)
-benchmarks/          speed vs PyTorch eager
-docs/                one write-up per kernel: the math, the trick, the gotchas
-```
+GGUF tests need llama.cpp: `python -c "from finchtune.export import install_llama_cpp; install_llama_cpp()"`, or set `FINCHTUNE_LLAMA_CPP` to point at a checkout. Without it, they skip.
 
 ## License
 
-Apache-2.0. Written from scratch. Inspired by the ideas in Unsloth (Apache-2.0), but finchtune is independent and not affiliated with it.
+Apache-2.0. Written from scratch. Inspired by ideas popularised by Unsloth, QLoRA, Liger Kernel, DeepSeek (GRPO) and DAPO; not affiliated with any of them.

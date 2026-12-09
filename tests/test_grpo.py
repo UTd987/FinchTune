@@ -2,6 +2,7 @@ import pytest
 import torch
 
 from finchtune.rl.grpo import GRPOConfig, GRPOLoop, group_advantages, grpo_loss, token_logprobs
+from finchtune.patcher import original_rope
 from tiny_models import randomize_lora_B, sp_tokenizer, tiny_model
 
 TARGETS = ["q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj"]
@@ -60,8 +61,9 @@ def test_token_logprobs_matches_full_softmax():
     model = tiny_model("llama")
     ids = torch.randint(0, 320, (2, 12))
     am = torch.ones_like(ids)
-    lp = token_logprobs(model, ids, am, logits_to_keep=5, chunk=3)
-    with torch.no_grad():
+    with original_rope():
+        lp = token_logprobs(model, ids, am, logits_to_keep=5, chunk=3)
+    with torch.no_grad(), original_rope():
         full = torch.log_softmax(model(input_ids=ids, attention_mask=am).logits.float(), -1)
     ref = full[:, -6:-1].gather(-1, ids[:, -5:, None]).squeeze(-1)
     torch.testing.assert_close(lp, ref, rtol=1e-5, atol=1e-5)
@@ -82,7 +84,8 @@ def test_loop_runs_and_updates_lora(tmp_path):
     before = {n: p.detach().clone() for n, p in model.named_parameters() if p.requires_grad}
     loop = GRPOLoop(model, tok, [lambda p, c: [float(len(x)) for x in c]],
                     GRPOConfig(group_size=4, max_new_tokens=6, lr=1e-3, log=None))
-    stats = loop.step(["kari tofin", "zen ka"])
+    with original_rope():                                      # unpatched model: skip slow CPU interpreter
+        stats = loop.step(["kari tofin", "zen ka"])
     assert all(k in stats for k in ["loss", "reward", "kl", "clip_frac", "grad_norm"])
     assert torch.isfinite(torch.tensor(stats["loss"]))
     changed = sum(not torch.equal(before[n], p) for n, p in model.named_parameters() if p.requires_grad)
@@ -104,8 +107,9 @@ def test_grpo_actually_learns(tmp_path):
     loop = GRPOLoop(model, tok, [zen_reward],
                     GRPOConfig(group_size=8, max_new_tokens=8, lr=2e-2, beta=0.0,
                                log=lambda s: history.append(s["reward"])))
-    for _ in range(30):
-        loop.step(["kari", "tofin lo"])
+    with original_rope():
+        for _ in range(30):
+            loop.step(["kari", "tofin lo"])
     early, late = sum(history[:5]) / 5, sum(history[-5:]) / 5
     assert late > early + 0.2, f"reward did not improve: {early:.3f} -> {late:.3f}"
 

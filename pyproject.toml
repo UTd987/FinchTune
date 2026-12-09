@@ -4,16 +4,38 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "finchtune"
-version = "0.0.1"
+version = "0.1.0"
 description = "Fast LLM fine-tuning you can read in a weekend."
 readme = "README.md"
 license = { text = "Apache-2.0" }
 requires-python = ">=3.10"
-dependencies = ["torch>=2.4", "triton>=3.0"]
+keywords = ["llm", "fine-tuning", "lora", "qlora", "triton", "grpo"]
+classifiers = [
+    "License :: OSI Approved :: Apache Software License",
+    "Programming Language :: Python :: 3",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+dependencies = [
+    "torch>=2.4",
+    "triton>=3.0",
+    "transformers>=5.0",
+    "peft>=0.17",
+    "accelerate",
+    "safetensors",
+]
 
 [project.optional-dependencies]
-train = ["transformers", "peft", "trl", "datasets", "bitsandbytes"]
-dev = ["pytest"]
+train = ["trl>=1.0", "datasets", "sentencepiece", "gguf"]
+dev = ["pytest", "bitsandbytes"]
+
+[project.scripts]
+finch = "finchtune.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/UTd987/FinchTune"
 
 [tool.setuptools.packages.find]
 include = ["finchtune*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

@@ -80,11 +80,12 @@ def _patch_rope(model):
     for m in model.modules():
         mod = sys.modules.get(type(m).__module__)
         fn = getattr(mod, "apply_rotary_pos_emb", None)
-        if fn is None or mod.__name__ in patched or hasattr(fn, "_finch_original"):
+        if fn is None or mod.__name__ in patched:
             continue
-        mod.apply_rotary_pos_emb = _make_rope(fn)
+        if not hasattr(fn, "_finch_original"):          # module-global: may already be patched
+            mod.apply_rotary_pos_emb = _make_rope(fn)
         patched.add(mod.__name__)
-    return len(patched)
+    return len(patched)                                  # modules where fast RoPE is active
 
 
 # ---------------------------------------------------------------- LoRA helpers

@@ -39,11 +39,11 @@ class FinchModel:
         return model, tok
 
     @staticmethod
-    def add_lora(model, r=16, alpha=None, target_modules=None, use_gradient_checkpointing=True,
+    def add_lora(model, r=16, alpha=None, target_modules=None, use_gradient_checkpointing="finch",
                  **lora_kwargs):
         """Wrap with PEFT LoRA (dropout 0 for the fast path) and re-patch the new layers.
 
-        use_gradient_checkpointing: True (HF default) or False.
+        use_gradient_checkpointing: "finch" (CPU-offloaded, step 8), True (HF default), or False.
         """
         from peft import LoraConfig, get_peft_model
 

@@ -82,25 +82,36 @@ def _glu_bwd(DH, E, G, DE, DG, n, ACT: tl.constexpr, BLOCK: tl.constexpr):
 BLOCK = 1024
 
 
+def glu_forward(e, g, act_id):
+    """Raw fused forward (no autograd). Returns act(e) * g."""
+    assert e.shape == g.shape, "gate and up must have the same shape"
+    e, g = e.contiguous(), g.contiguous()
+    h = torch.empty_like(e)
+    n = e.numel()
+    _glu_fwd[(triton.cdiv(n, BLOCK),)](e, g, h, n, ACT=act_id, BLOCK=BLOCK)
+    return h
+
+
+def glu_backward(dh, e, g, act_id):
+    """Raw fused backward (no autograd). Returns (de, dg)."""
+    dh, e, g = dh.contiguous(), e.contiguous(), g.contiguous()
+    de, dg = torch.empty_like(e), torch.empty_like(g)
+    n = e.numel()
+    _glu_bwd[(triton.cdiv(n, BLOCK),)](dh, e, g, de, dg, n, ACT=act_id, BLOCK=BLOCK)
+    return de, dg
+
+
 class _GLUFn(torch.autograd.Function):
     @staticmethod
     def forward(ctx, e, g, act_id):
-        assert e.shape == g.shape, "gate and up must have the same shape"
-        e_c, g_c = e.contiguous(), g.contiguous()
-        h = torch.empty_like(e_c)
-        n = e_c.numel()
-        _glu_fwd[(triton.cdiv(n, BLOCK),)](e_c, g_c, h, n, ACT=act_id, BLOCK=BLOCK)
-        ctx.save_for_backward(e_c, g_c)
+        ctx.save_for_backward(e, g)
         ctx.act_id = act_id
-        return h
+        return glu_forward(e, g, act_id)
 
     @staticmethod
     def backward(ctx, dh):
         e, g = ctx.saved_tensors
-        dh = dh.contiguous()
-        de, dg = torch.empty_like(e), torch.empty_like(g)
-        n = e.numel()
-        _glu_bwd[(triton.cdiv(n, BLOCK),)](dh, e, g, de, dg, n, ACT=ctx.act_id, BLOCK=BLOCK)
+        de, dg = glu_backward(dh, e, g, ctx.act_id)
         return de, dg, None
 
 

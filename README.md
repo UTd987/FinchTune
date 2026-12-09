@@ -20,7 +20,7 @@ Darwin's finches adapted to their environment. Fine-tuning adapts a model. Hence
 | 2 | **Fused RoPE** (fwd + bwd, GQA, packed positions) | ✅ |
 | 3 | **Fused SwiGLU / GeGLU** (silu, gelu, gelu-tanh; fwd + bwd) | ✅ |
 | 4 | **Chunked cross-entropy** (Triton CE + fused linear CE, no full logits) | ✅ |
-| 5 | Fused LoRA MLP w/ custom autograd | ⬜ |
+| 5 | **Fused LoRA** (linear + MLP, custom autograd, recomputes big activations) | ✅ |
 | 6 | Model patcher: swap layers into HF Llama/Qwen | ⬜ |
 | 7 | 4-bit QLoRA (NF4 dequant kernel) | ⬜ |
 | 8 | Smart gradient checkpointing (CPU offload) | ⬜ |

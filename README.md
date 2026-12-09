@@ -15,13 +15,13 @@ Darwin's finches adapted to their environment. Fine-tuning adapts a model. Hence
 
 | # | Milestone | Status |
 |---|-----------|--------|
-| 0 | Baseline: plain PEFT + TRL LoRA run, record speed/VRAM | ⬜ |
+| 0 | **Baseline bench**: HF+PEFT vs finchtune LoRA training (`bench_train.py`) | ✅ (run on GPU for numbers) |
 | 1 | **Fused RMSNorm** (fwd + bwd) | ✅ |
 | 2 | **Fused RoPE** (fwd + bwd, GQA, packed positions) | ✅ |
 | 3 | **Fused SwiGLU / GeGLU** (silu, gelu, gelu-tanh; fwd + bwd) | ✅ |
 | 4 | **Chunked cross-entropy** (Triton CE + fused linear CE, no full logits) | ✅ |
 | 5 | **Fused LoRA** (linear + MLP, custom autograd, recomputes big activations) | ✅ |
-| 6 | Model patcher: swap layers into HF Llama/Qwen | ⬜ |
+| 6 | **Model patcher** (Llama, Mistral, Qwen2, Qwen3; verified vs HF/PEFT grads) | ✅ |
 | 7 | 4-bit QLoRA (NF4 dequant kernel) | ⬜ |
 | 8 | Smart gradient checkpointing (CPU offload) | ⬜ |
 | 9 | Export: merge LoRA → safetensors / GGUF | ⬜ |
@@ -39,7 +39,19 @@ python benchmarks/bench_rms_norm.py     # needs a CUDA GPU
 python benchmarks/bench_rope.py
 python benchmarks/bench_glu.py
 python benchmarks/bench_cross_entropy.py
+python benchmarks/bench_train.py --model Qwen/Qwen2.5-0.5B   # the headline number
 ```
+
+```python
+from finchtune import FinchModel
+model, tok = FinchModel.from_pretrained("Qwen/Qwen2.5-0.5B")   # loads + patches
+model = FinchModel.add_lora(model, r=16)                        # PEFT LoRA, fast path
+loss = model(**batch).loss                                       # fused CE, no full logits
+```
+
+Or patch any HF model you already have: `finchtune.patch_model(model)`.
+
+Individual kernels:
 
 ```python
 from finchtune.kernels import rms_norm, fast_rope, swiglu
@@ -52,6 +64,9 @@ h = swiglu(gate_proj(x), up_proj(x))    # = silu(gate) * up
 
 ```
 finchtune/kernels/   Triton kernels (one file each, reference impl alongside)
+finchtune/lora.py    LoRA linear + fused LoRA MLP (hand-written autograd)
+finchtune/patcher.py swaps kernels into HF models
+finchtune/model.py   FinchModel.from_pretrained / add_lora
 tests/               correctness vs PyTorch (fwd + bwd)
 benchmarks/          speed vs PyTorch eager
 docs/                one write-up per kernel: the math, the trick, the gotchas

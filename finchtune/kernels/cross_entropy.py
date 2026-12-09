@@ -158,15 +158,19 @@ class _FusedLinearCEFn(torch.autograd.Function):
 
 
 def fused_linear_cross_entropy(hidden: torch.Tensor, weight: torch.Tensor, labels: torch.Tensor,
-                               chunk_size: int = 1024) -> torch.Tensor:
+                               chunk_size: int = 1024, n_valid=None) -> torch.Tensor:
     """Mean CE of (hidden @ weight.T) vs labels, without allocating [N, V] logits.
 
     hidden [..., H], weight [V, H] (the lm_head weight), labels [...] (already shifted).
+    n_valid: divide the summed loss by this instead of the local valid-token count
+             (HF's `num_items_in_batch`, needed for correct gradient accumulation).
     """
     H = hidden.shape[-1]
     hidden = hidden.reshape(-1, H)
     labels = labels.reshape(-1).to(hidden.device)
-    n_valid = int((labels != IGNORE_INDEX).sum().clamp(min=1))
+    if n_valid is None:
+        n_valid = (labels != IGNORE_INDEX).sum()
+    n_valid = max(float(n_valid), 1.0)
     return _FusedLinearCEFn.apply(hidden, weight, labels, chunk_size, n_valid)
 
 

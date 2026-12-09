@@ -25,7 +25,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-train = ["trl>=1.0", "datasets", "sentencepiece", "gguf"]
+train = ["trl>=1.0", "datasets", "sentencepiece", "protobuf", "gguf"]
 dev = ["pytest", "bitsandbytes"]
 
 [project.scripts]

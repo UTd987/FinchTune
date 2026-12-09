@@ -22,7 +22,7 @@ Darwin's finches adapted to their environment. Fine-tuning adapts a model. Hence
 | 4 | **Chunked cross-entropy** (Triton CE + fused linear CE, no full logits) | ✅ |
 | 5 | **Fused LoRA** (linear + MLP, custom autograd, recomputes big activations) | ✅ |
 | 6 | **Model patcher** (Llama, Mistral, Qwen2, Qwen3; verified vs HF/PEFT grads) | ✅ |
-| 7 | 4-bit QLoRA (NF4 dequant kernel) | ⬜ |
+| 7 | **4-bit QLoRA** (NF4 quantizer + Triton dequant, bit-exact vs bitsandbytes) | ✅ |
 | 8 | Smart gradient checkpointing (CPU offload) | ⬜ |
 | 9 | Export: merge LoRA → safetensors / GGUF | ⬜ |
 | 10 | GRPO (RL) on top of TRL | ⬜ |
@@ -44,7 +44,7 @@ python benchmarks/bench_train.py --model Qwen/Qwen2.5-0.5B   # the headline numb
 
 ```python
 from finchtune import FinchModel
-model, tok = FinchModel.from_pretrained("Qwen/Qwen2.5-0.5B")   # loads + patches
+model, tok = FinchModel.from_pretrained("Qwen/Qwen2.5-0.5B", load_in_4bit=True)  # loads, 4-bit, patches
 model = FinchModel.add_lora(model, r=16)                        # PEFT LoRA, fast path
 loss = model(**batch).loss                                       # fused CE, no full logits
 ```
@@ -67,6 +67,7 @@ finchtune/kernels/   Triton kernels (one file each, reference impl alongside)
 finchtune/lora.py    LoRA linear + fused LoRA MLP (hand-written autograd)
 finchtune/patcher.py swaps kernels into HF models
 finchtune/model.py   FinchModel.from_pretrained / add_lora
+finchtune/quant.py   NF4 4-bit quantizer, Triton dequant, Linear4bit
 tests/               correctness vs PyTorch (fwd + bwd)
 benchmarks/          speed vs PyTorch eager
 docs/                one write-up per kernel: the math, the trick, the gotchas

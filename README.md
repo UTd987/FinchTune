@@ -17,7 +17,7 @@ Darwin's finches adapted to their environment. Fine-tuning adapts a model. Hence
 |---|-----------|--------|
 | 0 | Baseline: plain PEFT + TRL LoRA run, record speed/VRAM | ⬜ |
 | 1 | **Fused RMSNorm** (fwd + bwd) | ✅ |
-| 2 | Fused RoPE | ⬜ |
+| 2 | **Fused RoPE** (fwd + bwd, GQA, packed positions) | ✅ |
 | 3 | Fused SwiGLU / GeGLU | ⬜ |
 | 4 | Chunked cross-entropy (never materialize full logits) | ⬜ |
 | 5 | Fused LoRA MLP w/ custom autograd | ⬜ |
@@ -36,11 +36,13 @@ Darwin's finches adapted to their environment. Fine-tuning adapts a model. Hence
 pip install -e ".[dev]"
 pytest -q                               # runs on CPU via Triton interpreter if no GPU
 python benchmarks/bench_rms_norm.py     # needs a CUDA GPU
+python benchmarks/bench_rope.py
 ```
 
 ```python
-from finchtune.kernels import rms_norm
+from finchtune.kernels import rms_norm, fast_rope
 y = rms_norm(x, weight, eps=1e-6)       # drop-in, differentiable
+q, k = fast_rope(q, k, cos, sin)        # drop-in for HF apply_rotary_pos_emb
 ```
 
 ## Layout

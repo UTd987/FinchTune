@@ -24,7 +24,7 @@ Darwin's finches adapted to their environment. Fine-tuning adapts a model. Hence
 | 6 | **Model patcher** (Llama, Mistral, Qwen2, Qwen3; verified vs HF/PEFT grads) | ✅ |
 | 7 | **4-bit QLoRA** (NF4 quantizer + Triton dequant, bit-exact vs bitsandbytes) | ✅ |
 | 8 | **Offloaded gradient checkpointing** (layer inputs in pinned CPU RAM) | ✅ |
-| 9 | Export: merge LoRA → safetensors / GGUF | ⬜ |
+| 9 | **Export**: LoRA / merged safetensors / GGUF (llama.cpp output == HF, tested) | ✅ |
 | 10 | GRPO (RL) on top of TRL | ⬜ |
 | 11 | `finch` CLI + Colab notebooks | ⬜ |
 
@@ -49,6 +49,14 @@ model = FinchModel.add_lora(model, r=16)                        # LoRA + offload
 loss = model(**batch).loss                                       # fused CE, no full logits
 ```
 
+Export:
+
+```python
+from finchtune.export import save_merged, save_gguf
+save_merged(model, tok, "out/merged")               # HF safetensors, LoRA merged
+save_gguf(model, tok, "out/gguf", quant="q4_k_m")  # llama.cpp / Ollama / LM Studio
+```
+
 Or patch any HF model you already have: `finchtune.patch_model(model)`.
 
 Individual kernels:
@@ -69,6 +77,7 @@ finchtune/patcher.py swaps kernels into HF models
 finchtune/model.py   FinchModel.from_pretrained / add_lora
 finchtune/quant.py   NF4 4-bit quantizer, Triton dequant, Linear4bit
 finchtune/checkpoint.py  gradient checkpointing with CPU offload
+finchtune/export.py  merge LoRA, save safetensors, GGUF via llama.cpp
 tests/               correctness vs PyTorch (fwd + bwd)
 benchmarks/          speed vs PyTorch eager
 docs/                one write-up per kernel: the math, the trick, the gotchas

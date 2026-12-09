@@ -14,6 +14,8 @@ import triton
 import triton.language as tl
 from torch import nn
 
+from .kernels._device import triton_ok
+
 NF4_CODE = torch.tensor([
     -1.0, -0.6961928009986877, -0.5250730514526367, -0.39491748809814453,
     -0.28444138169288635, -0.18477343022823334, -0.09105003625154495, 0.0,
@@ -63,6 +65,8 @@ _CODE_CACHE = {}
 
 def dequantize_nf4(packed, absmax, shape, dtype=torch.bfloat16, blocksize: int = BLOCKSIZE):
     """Triton dequant: packed uint8 + absmax -> dense tensor of `shape` in `dtype`."""
+    if not triton_ok(packed):                                  # CPU without interpreter: plain torch
+        return dequantize_nf4_reference(packed, absmax, shape, dtype, blocksize)
     dev = packed.device
     code = _CODE_CACHE.get(dev)
     if code is None:

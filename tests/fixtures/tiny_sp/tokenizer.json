@@ -1,0 +1,1693 @@
+{
+  "version": "1.0",
+  "truncation": null,
+  "padding": null,
+  "added_tokens": [
+    {
+      "id": 0,
+      "content": "<unk>",
+      "single_word": false,
+      "lstrip": false,
+      "rstrip": false,
+      "normalized": false,
+      "special": true
+    },
+    {
+      "id": 1,
+      "content": "<s>",
+      "single_word": false,
+      "lstrip": false,
+      "rstrip": false,
+      "normalized": false,
+      "special": true
+    },
+    {
+      "id": 2,
+      "content": "</s>",
+      "single_word": false,
+      "lstrip": false,
+      "rstrip": false,
+      "normalized": false,
+      "special": true
+    }
+  ],
+  "normalizer": null,
+  "pre_tokenizer": {
+    "type": "Metaspace",
+    "replacement": "▁",
+    "prepend_scheme": "first",
+    "split": false
+  },
+  "post_processor": {
+    "type": "TemplateProcessing",
+    "single": [
+      {
+        "Sequence": {
+          "id": "A",
+          "type_id": 0
+        }
+      }
+    ],
+    "pair": [
+      {
+        "Sequence": {
+          "id": "A",
+          "type_id": 0
+        }
+      },
+      {
+        "Sequence": {
+          "id": "B",
+          "type_id": 1
+        }
+      }
+    ],
+    "special_tokens": {}
+  },
+  "decoder": {
+    "type": "Sequence",
+    "decoders": [
+      {
+        "type": "Replace",
+        "pattern": {
+          "String": "▁"
+        },
+        "content": " "
+      },
+      {
+        "type": "ByteFallback"
+      },
+      {
+        "type": "Fuse"
+      },
+      {
+        "type": "Strip",
+        "content": " ",
+        "start": 1,
+        "stop": 0
+      }
+    ]
+  },
+  "model": {
+    "type": "BPE",
+    "dropout": null,
+    "unk_token": null,
+    "continuing_subword_prefix": null,
+    "end_of_word_suffix": null,
+    "fuse_unk": true,
+    "byte_fallback": true,
+    "ignore_merges": false,
+    "vocab": {
+      "<unk>": 0,
+      "<s>": 1,
+      "</s>": 2,
+      "en": 3,
+      "zen": 4,
+      "pe": 5,
+      "so": 6,
+      "▁t": 7,
+      "ch": 8,
+      "da": 9,
+      "in": 10,
+      "mi": 11,
+      "gu": 12,
+      "lo": 13,
+      "▁r": 14,
+      "fin": 15,
+      "ka": 16,
+      "ne": 17,
+      "▁lo": 18,
+      "▁pe": 19,
+      "▁zen": 20,
+      "▁tu": 21,
+      "to": 22,
+      "▁da": 23,
+      "▁ch": 24,
+      "▁fin": 25,
+      "▁to": 26,
+      "▁gu": 27,
+      "▁ka": 28,
+      "ra": 29,
+      "▁mi": 30,
+      "▁so": 31,
+      "tu": 32,
+      "▁ri": 33,
+      "▁ra": 34,
+      "▁ne": 35,
+      "ri": 36,
+      "ine": 37,
+      "ene": 38,
+      "▁soto": 39,
+      "▁zenra": 40,
+      "▁pech": 41,
+      "▁rigu": 42,
+      "▁lotu": 43,
+      "▁pepe": 44,
+      "▁tuto": 45,
+      "▁rato": 46,
+      "▁ratu": 47,
+      "▁dazen": 48,
+      "▁soda": 49,
+      "▁kada": 50,
+      "▁guzen": 51,
+      "▁tumi": 52,
+      "▁pemi": 53,
+      "▁neto": 54,
+      "▁nezen": 55,
+      "▁kaka": 56,
+      "▁zench": 57,
+      "▁dato": 58,
+      "▁pegu": 59,
+      "▁mich": 60,
+      "▁raka": 61,
+      "▁tomi": 62,
+      "▁loto": 63,
+      "▁mizen": 64,
+      "▁zenfin": 65,
+      "▁finso": 66,
+      "▁dada": 67,
+      "▁lope": 68,
+      "▁chpe": 69,
+      "▁chso": 70,
+      "▁tuso": 71,
+      "▁milo": 72,
+      "▁neda": 73,
+      "▁peso": 74,
+      "▁finka": 75,
+      "▁finra": 76,
+      "▁zento": 77,
+      "▁zentu": 78,
+      "▁rimi": 79,
+      "▁tozen": 80,
+      "▁tugu": 81,
+      "▁dane": 82,
+      "▁pera": 83,
+      "▁loch": 84,
+      "▁ragu": 85,
+      "▁sone": 86,
+      "▁chra": 87,
+      "▁dach": 88,
+      "▁sope": 89,
+      "pene": 90,
+      "▁raso": 91,
+      "▁kami": 92,
+      "▁neri": 93,
+      "▁lozen": 94,
+      "▁rine": 95,
+      "▁chgu": 96,
+      "▁gutu": 97,
+      "▁m": 98,
+      "▁sori": 99,
+      "▁kafin": 100,
+      "kami": 101,
+      "▁zengu": 102,
+      "▁katu": 103,
+      "▁finne": 104,
+      "▁chch": 105,
+      "▁chzen": 106,
+      "▁riri": 107,
+      "▁tuch": 108,
+      "▁dape": 109,
+      "▁gulo": 110,
+      "▁peda": 111,
+      "▁chne": 112,
+      "▁mimi": 113,
+      "▁peka": 114,
+      "▁sotu": 115,
+      "▁toda": 116,
+      "▁tolo": 117,
+      "▁negu": 118,
+      "▁tone": 119,
+      "▁finfin": 120,
+      "▁loda": 121,
+      "▁pefin": 122,
+      "▁chtu": 123,
+      "▁sozen": 124,
+      "▁kape": 125,
+      "▁tuda": 126,
+      "▁soso": 127,
+      "▁rifin": 128,
+      "▁mine": 129,
+      "▁miso": 130,
+      "▁finmi": 131,
+      "▁guri": 132,
+      "▁loso": 133,
+      "▁toso": 134,
+      "▁tura": 135,
+      "▁fintu": 136,
+      "▁soch": 137,
+      "▁n": 138,
+      "▁kaso": 139,
+      "▁nene": 140,
+      "▁rape": 141,
+      "▁guch": 142,
+      "▁neso": 143,
+      "▁netu": 144,
+      "▁pezen": 145,
+      "▁mida": 146,
+      "▁zenzen": 147,
+      "▁finpe": 148,
+      "▁guto": 149,
+      "▁rira": 150,
+      "▁tufin": 151,
+      "▁kara": 152,
+      "▁lora": 153,
+      "▁tori": 154,
+      "▁mito": 155,
+      "▁dalo": 156,
+      "▁gura": 157,
+      "▁lofin": 158,
+      "▁kach": 159,
+      "▁chlo": 160,
+      "▁guda": 161,
+      "▁tune": 162,
+      "▁toch": 163,
+      "▁toto": 164,
+      "▁zenda": 165,
+      "▁zenso": 166,
+      "▁mira": 167,
+      "▁finch": 168,
+      "▁dami": 169,
+      "▁togu": 170,
+      "▁tuka": 171,
+      "▁chfin": 172,
+      "▁fingu": 173,
+      "▁kazen": 174,
+      "▁zenka": 175,
+      "▁logu": 176,
+      "▁tupe": 177,
+      "▁mitu": 178,
+      "▁lomi": 179,
+      "▁riso": 180,
+      "rich": 181,
+      "▁nelo": 182,
+      "▁nera": 183,
+      "▁tope": 184,
+      "▁zenpe": 185,
+      "▁nemi": 186,
+      "▁guka": 187,
+      "▁razen": 188,
+      "▁kato": 189,
+      "▁lone": 190,
+      "▁rito": 191,
+      "▁somi": 192,
+      "▁tulo": 193,
+      "▁sofin": 194,
+      "▁zenmi": 195,
+      "▁dari": 196,
+      "▁tora": 197,
+      "▁dafin": 198,
+      "▁guso": 199,
+      "▁rida": 200,
+      "▁chto": 201,
+      "▁rilo": 202,
+      "▁nefin": 203,
+      "▁dara": 204,
+      "▁lori": 205,
+      "▁tutu": 206,
+      "▁finto": 207,
+      "▁ritu": 208,
+      "▁gune": 209,
+      "▁finri": 210,
+      "▁neka": 211,
+      "▁finda": 212,
+      "▁rara": 213,
+      "▁nech": 214,
+      "▁peri": 215,
+      "▁finlo": 216,
+      "▁chri": 217,
+      "▁migu": 218,
+      "▁nepe": 219,
+      "▁gupe": 220,
+      "▁tofin": 221,
+      "▁rich": 222,
+      "▁dagu": 223,
+      "▁pelo": 224,
+      "▁pene": 225,
+      "▁zenne": 226,
+      "▁zenri": 227,
+      "▁kalo": 228,
+      "▁rari": 229,
+      "▁mipe": 230,
+      "▁rach": 231,
+      "▁finzen": 232,
+      "▁gufin": 233,
+      "▁rada": 234,
+      "▁toka": 235,
+      "▁daka": 236,
+      "▁kane": 237,
+      "▁totu": 238,
+      "▁finfinda": 239,
+      "▁ralo": 240,
+      "▁nedada": 241,
+      "▁riguch": 242,
+      "▁gugu": 243,
+      "▁ripe": 244,
+      "▁solo": 245,
+      "miri": 246,
+      "▁peto": 247,
+      "▁sopezen": 248,
+      "▁rane": 249,
+      "▁soka": 250,
+      "▁pezenso": 251,
+      "▁pemich": 252,
+      "▁zenlo": 253,
+      "▁dakami": 254,
+      "▁danech": 255,
+      "▁pechpe": 256,
+      "▁lozenne": 257,
+      "▁ratope": 258,
+      "▁rinetu": 259,
+      "▁zenguka": 260,
+      "▁tomigu": 261,
+      "▁gukagu": 262,
+      "▁kadato": 263,
+      "▁lopepe": 264,
+      "▁lotugu": 265,
+      "▁migune": 266,
+      "▁nemiso": 267,
+      "▁rigune": 268,
+      "▁risogu": 269,
+      "▁sorifin": 270,
+      "▁zenchso": 271,
+      "▁loka": 272,
+      "▁lotuto": 273,
+      "▁neneka": 274,
+      "▁tufinso": 275,
+      "▁gunepe": 276,
+      "▁toritu": 277,
+      "▁sotufin": 278,
+      "▁rika": 279,
+      "▁rizen": 280,
+      "▁losoto": 281,
+      "▁peraso": 282,
+      "▁rimiso": 283,
+      "▁toguda": 284,
+      "▁tutoch": 285,
+      "kada": 286,
+      "rine": 287,
+      "▁chkada": 288,
+      "▁pepech": 289,
+      "▁pepepe": 290,
+      "▁chzenso": 291,
+      "▁daso": 292,
+      "▁miri": 293,
+      "▁lochra": 294,
+      "▁sodato": 295,
+      "▁tugutu": 296,
+      "▁zengura": 297,
+      "▁zentura": 298,
+      "▁finkane": 299,
+      "▁": 300,
+      "e": 301,
+      "o": 302,
+      "n": 303,
+      "i": 304,
+      "a": 305,
+      "t": 306,
+      "u": 307,
+      "r": 308,
+      "z": 309,
+      "p": 310,
+      "s": 311,
+      "c": 312,
+      "h": 313,
+      "d": 314,
+      "m": 315,
+      "g": 316,
+      "l": 317,
+      "f": 318,
+      "k": 319
+    },
+    "merges": [
+      [
+        "e",
+        "n"
+      ],
+      [
+        "z",
+        "en"
+      ],
+      [
+        "p",
+        "e"
+      ],
+      [
+        "s",
+        "o"
+      ],
+      [
+        "▁",
+        "t"
+      ],
+      [
+        "c",
+        "h"
+      ],
+      [
+        "d",
+        "a"
+      ],
+      [
+        "i",
+        "n"
+      ],
+      [
+        "m",
+        "i"
+      ],
+      [
+        "g",
+        "u"
+      ],
+      [
+        "l",
+        "o"
+      ],
+      [
+        "▁",
+        "r"
+      ],
+      [
+        "f",
+        "in"
+      ],
+      [
+        "k",
+        "a"
+      ],
+      [
+        "n",
+        "e"
+      ],
+      [
+        "▁",
+        "lo"
+      ],
+      [
+        "▁",
+        "pe"
+      ],
+      [
+        "▁",
+        "zen"
+      ],
+      [
+        "▁",
+        "tu"
+      ],
+      [
+        "▁t",
+        "u"
+      ],
+      [
+        "t",
+        "o"
+      ],
+      [
+        "▁",
+        "da"
+      ],
+      [
+        "▁",
+        "ch"
+      ],
+      [
+        "▁",
+        "fin"
+      ],
+      [
+        "▁",
+        "to"
+      ],
+      [
+        "▁t",
+        "o"
+      ],
+      [
+        "▁",
+        "gu"
+      ],
+      [
+        "▁",
+        "ka"
+      ],
+      [
+        "r",
+        "a"
+      ],
+      [
+        "▁",
+        "mi"
+      ],
+      [
+        "▁m",
+        "i"
+      ],
+      [
+        "▁",
+        "so"
+      ],
+      [
+        "t",
+        "u"
+      ],
+      [
+        "▁",
+        "ri"
+      ],
+      [
+        "▁r",
+        "i"
+      ],
+      [
+        "▁",
+        "ra"
+      ],
+      [
+        "▁r",
+        "a"
+      ],
+      [
+        "▁",
+        "ne"
+      ],
+      [
+        "▁n",
+        "e"
+      ],
+      [
+        "r",
+        "i"
+      ],
+      [
+        "i",
+        "ne"
+      ],
+      [
+        "in",
+        "e"
+      ],
+      [
+        "e",
+        "ne"
+      ],
+      [
+        "en",
+        "e"
+      ],
+      [
+        "▁so",
+        "to"
+      ],
+      [
+        "▁zen",
+        "ra"
+      ],
+      [
+        "▁pe",
+        "ch"
+      ],
+      [
+        "▁ri",
+        "gu"
+      ],
+      [
+        "▁lo",
+        "tu"
+      ],
+      [
+        "▁pe",
+        "pe"
+      ],
+      [
+        "▁tu",
+        "to"
+      ],
+      [
+        "▁ra",
+        "to"
+      ],
+      [
+        "▁ra",
+        "tu"
+      ],
+      [
+        "▁da",
+        "zen"
+      ],
+      [
+        "▁so",
+        "da"
+      ],
+      [
+        "▁",
+        "kada"
+      ],
+      [
+        "▁ka",
+        "da"
+      ],
+      [
+        "▁gu",
+        "zen"
+      ],
+      [
+        "▁tu",
+        "mi"
+      ],
+      [
+        "▁pe",
+        "mi"
+      ],
+      [
+        "▁ne",
+        "to"
+      ],
+      [
+        "▁ne",
+        "zen"
+      ],
+      [
+        "▁ka",
+        "ka"
+      ],
+      [
+        "▁zen",
+        "ch"
+      ],
+      [
+        "▁da",
+        "to"
+      ],
+      [
+        "▁pe",
+        "gu"
+      ],
+      [
+        "▁mi",
+        "ch"
+      ],
+      [
+        "▁ra",
+        "ka"
+      ],
+      [
+        "▁to",
+        "mi"
+      ],
+      [
+        "▁lo",
+        "to"
+      ],
+      [
+        "▁mi",
+        "zen"
+      ],
+      [
+        "▁zen",
+        "fin"
+      ],
+      [
+        "▁fin",
+        "so"
+      ],
+      [
+        "▁da",
+        "da"
+      ],
+      [
+        "▁lo",
+        "pe"
+      ],
+      [
+        "▁ch",
+        "pe"
+      ],
+      [
+        "▁ch",
+        "so"
+      ],
+      [
+        "▁tu",
+        "so"
+      ],
+      [
+        "▁mi",
+        "lo"
+      ],
+      [
+        "▁ne",
+        "da"
+      ],
+      [
+        "▁pe",
+        "so"
+      ],
+      [
+        "▁fin",
+        "ka"
+      ],
+      [
+        "▁fin",
+        "ra"
+      ],
+      [
+        "▁zen",
+        "to"
+      ],
+      [
+        "▁zen",
+        "tu"
+      ],
+      [
+        "▁ri",
+        "mi"
+      ],
+      [
+        "▁to",
+        "zen"
+      ],
+      [
+        "▁tu",
+        "gu"
+      ],
+      [
+        "▁da",
+        "ne"
+      ],
+      [
+        "▁pe",
+        "ra"
+      ],
+      [
+        "▁lo",
+        "ch"
+      ],
+      [
+        "▁ra",
+        "gu"
+      ],
+      [
+        "▁so",
+        "ne"
+      ],
+      [
+        "▁ch",
+        "ra"
+      ],
+      [
+        "▁da",
+        "ch"
+      ],
+      [
+        "▁so",
+        "pe"
+      ],
+      [
+        "p",
+        "ene"
+      ],
+      [
+        "pe",
+        "ne"
+      ],
+      [
+        "▁ra",
+        "so"
+      ],
+      [
+        "▁",
+        "kami"
+      ],
+      [
+        "▁ka",
+        "mi"
+      ],
+      [
+        "▁ne",
+        "ri"
+      ],
+      [
+        "▁lo",
+        "zen"
+      ],
+      [
+        "▁",
+        "rine"
+      ],
+      [
+        "▁r",
+        "ine"
+      ],
+      [
+        "▁ri",
+        "ne"
+      ],
+      [
+        "▁ch",
+        "gu"
+      ],
+      [
+        "▁gu",
+        "tu"
+      ],
+      [
+        "▁",
+        "m"
+      ],
+      [
+        "▁so",
+        "ri"
+      ],
+      [
+        "▁ka",
+        "fin"
+      ],
+      [
+        "ka",
+        "mi"
+      ],
+      [
+        "▁zen",
+        "gu"
+      ],
+      [
+        "▁ka",
+        "tu"
+      ],
+      [
+        "▁fin",
+        "ne"
+      ],
+      [
+        "▁ch",
+        "ch"
+      ],
+      [
+        "▁ch",
+        "zen"
+      ],
+      [
+        "▁ri",
+        "ri"
+      ],
+      [
+        "▁tu",
+        "ch"
+      ],
+      [
+        "▁da",
+        "pe"
+      ],
+      [
+        "▁gu",
+        "lo"
+      ],
+      [
+        "▁pe",
+        "da"
+      ],
+      [
+        "▁ch",
+        "ne"
+      ],
+      [
+        "▁mi",
+        "mi"
+      ],
+      [
+        "▁pe",
+        "ka"
+      ],
+      [
+        "▁so",
+        "tu"
+      ],
+      [
+        "▁to",
+        "da"
+      ],
+      [
+        "▁to",
+        "lo"
+      ],
+      [
+        "▁ne",
+        "gu"
+      ],
+      [
+        "▁to",
+        "ne"
+      ],
+      [
+        "▁fin",
+        "fin"
+      ],
+      [
+        "▁lo",
+        "da"
+      ],
+      [
+        "▁pe",
+        "fin"
+      ],
+      [
+        "▁ch",
+        "tu"
+      ],
+      [
+        "▁so",
+        "zen"
+      ],
+      [
+        "▁ka",
+        "pe"
+      ],
+      [
+        "▁tu",
+        "da"
+      ],
+      [
+        "▁so",
+        "so"
+      ],
+      [
+        "▁ri",
+        "fin"
+      ],
+      [
+        "▁m",
+        "ine"
+      ],
+      [
+        "▁mi",
+        "ne"
+      ],
+      [
+        "▁mi",
+        "so"
+      ],
+      [
+        "▁fin",
+        "mi"
+      ],
+      [
+        "▁gu",
+        "ri"
+      ],
+      [
+        "▁lo",
+        "so"
+      ],
+      [
+        "▁to",
+        "so"
+      ],
+      [
+        "▁tu",
+        "ra"
+      ],
+      [
+        "▁fin",
+        "tu"
+      ],
+      [
+        "▁so",
+        "ch"
+      ],
+      [
+        "▁",
+        "n"
+      ],
+      [
+        "▁ka",
+        "so"
+      ],
+      [
+        "▁n",
+        "ene"
+      ],
+      [
+        "▁ne",
+        "ne"
+      ],
+      [
+        "▁ra",
+        "pe"
+      ],
+      [
+        "▁gu",
+        "ch"
+      ],
+      [
+        "▁ne",
+        "so"
+      ],
+      [
+        "▁ne",
+        "tu"
+      ],
+      [
+        "▁pe",
+        "zen"
+      ],
+      [
+        "▁mi",
+        "da"
+      ],
+      [
+        "▁zen",
+        "zen"
+      ],
+      [
+        "▁fin",
+        "pe"
+      ],
+      [
+        "▁gu",
+        "to"
+      ],
+      [
+        "▁ri",
+        "ra"
+      ],
+      [
+        "▁tu",
+        "fin"
+      ],
+      [
+        "▁ka",
+        "ra"
+      ],
+      [
+        "▁lo",
+        "ra"
+      ],
+      [
+        "▁to",
+        "ri"
+      ],
+      [
+        "▁mi",
+        "to"
+      ],
+      [
+        "▁da",
+        "lo"
+      ],
+      [
+        "▁gu",
+        "ra"
+      ],
+      [
+        "▁lo",
+        "fin"
+      ],
+      [
+        "▁ka",
+        "ch"
+      ],
+      [
+        "▁ch",
+        "lo"
+      ],
+      [
+        "▁gu",
+        "da"
+      ],
+      [
+        "▁tu",
+        "ne"
+      ],
+      [
+        "▁to",
+        "ch"
+      ],
+      [
+        "▁to",
+        "to"
+      ],
+      [
+        "▁zen",
+        "da"
+      ],
+      [
+        "▁zen",
+        "so"
+      ],
+      [
+        "▁mi",
+        "ra"
+      ],
+      [
+        "▁fin",
+        "ch"
+      ],
+      [
+        "▁da",
+        "mi"
+      ],
+      [
+        "▁to",
+        "gu"
+      ],
+      [
+        "▁tu",
+        "ka"
+      ],
+      [
+        "▁ch",
+        "fin"
+      ],
+      [
+        "▁fin",
+        "gu"
+      ],
+      [
+        "▁ka",
+        "zen"
+      ],
+      [
+        "▁zen",
+        "ka"
+      ],
+      [
+        "▁lo",
+        "gu"
+      ],
+      [
+        "▁tu",
+        "pe"
+      ],
+      [
+        "▁mi",
+        "tu"
+      ],
+      [
+        "▁lo",
+        "mi"
+      ],
+      [
+        "▁ri",
+        "so"
+      ],
+      [
+        "ri",
+        "ch"
+      ],
+      [
+        "▁ne",
+        "lo"
+      ],
+      [
+        "▁ne",
+        "ra"
+      ],
+      [
+        "▁to",
+        "pe"
+      ],
+      [
+        "▁zen",
+        "pe"
+      ],
+      [
+        "▁ne",
+        "mi"
+      ],
+      [
+        "▁gu",
+        "ka"
+      ],
+      [
+        "▁ra",
+        "zen"
+      ],
+      [
+        "▁ka",
+        "to"
+      ],
+      [
+        "▁lo",
+        "ne"
+      ],
+      [
+        "▁ri",
+        "to"
+      ],
+      [
+        "▁so",
+        "mi"
+      ],
+      [
+        "▁tu",
+        "lo"
+      ],
+      [
+        "▁so",
+        "fin"
+      ],
+      [
+        "▁zen",
+        "mi"
+      ],
+      [
+        "▁da",
+        "ri"
+      ],
+      [
+        "▁to",
+        "ra"
+      ],
+      [
+        "▁da",
+        "fin"
+      ],
+      [
+        "▁gu",
+        "so"
+      ],
+      [
+        "▁ri",
+        "da"
+      ],
+      [
+        "▁ch",
+        "to"
+      ],
+      [
+        "▁ri",
+        "lo"
+      ],
+      [
+        "▁ne",
+        "fin"
+      ],
+      [
+        "▁da",
+        "ra"
+      ],
+      [
+        "▁lo",
+        "ri"
+      ],
+      [
+        "▁tu",
+        "tu"
+      ],
+      [
+        "▁fin",
+        "to"
+      ],
+      [
+        "▁ri",
+        "tu"
+      ],
+      [
+        "▁gu",
+        "ne"
+      ],
+      [
+        "▁fin",
+        "ri"
+      ],
+      [
+        "▁ne",
+        "ka"
+      ],
+      [
+        "▁fin",
+        "da"
+      ],
+      [
+        "▁ra",
+        "ra"
+      ],
+      [
+        "▁ne",
+        "ch"
+      ],
+      [
+        "▁pe",
+        "ri"
+      ],
+      [
+        "▁fin",
+        "lo"
+      ],
+      [
+        "▁ch",
+        "ri"
+      ],
+      [
+        "▁mi",
+        "gu"
+      ],
+      [
+        "▁ne",
+        "pe"
+      ],
+      [
+        "▁gu",
+        "pe"
+      ],
+      [
+        "▁to",
+        "fin"
+      ],
+      [
+        "▁",
+        "rich"
+      ],
+      [
+        "▁ri",
+        "ch"
+      ],
+      [
+        "▁da",
+        "gu"
+      ],
+      [
+        "▁pe",
+        "lo"
+      ],
+      [
+        "▁",
+        "pene"
+      ],
+      [
+        "▁pe",
+        "ne"
+      ],
+      [
+        "▁zen",
+        "ne"
+      ],
+      [
+        "▁zen",
+        "ri"
+      ],
+      [
+        "▁ka",
+        "lo"
+      ],
+      [
+        "▁ra",
+        "ri"
+      ],
+      [
+        "▁mi",
+        "pe"
+      ],
+      [
+        "▁ra",
+        "ch"
+      ],
+      [
+        "▁fin",
+        "zen"
+      ],
+      [
+        "▁gu",
+        "fin"
+      ],
+      [
+        "▁ra",
+        "da"
+      ],
+      [
+        "▁to",
+        "ka"
+      ],
+      [
+        "▁da",
+        "ka"
+      ],
+      [
+        "▁ka",
+        "ne"
+      ],
+      [
+        "▁to",
+        "tu"
+      ],
+      [
+        "▁finfin",
+        "da"
+      ],
+      [
+        "▁ra",
+        "lo"
+      ],
+      [
+        "▁neda",
+        "da"
+      ],
+      [
+        "▁rigu",
+        "ch"
+      ],
+      [
+        "▁gu",
+        "gu"
+      ],
+      [
+        "▁ri",
+        "pe"
+      ],
+      [
+        "▁so",
+        "lo"
+      ],
+      [
+        "mi",
+        "ri"
+      ],
+      [
+        "▁pe",
+        "to"
+      ],
+      [
+        "▁sope",
+        "zen"
+      ],
+      [
+        "▁ra",
+        "ne"
+      ],
+      [
+        "▁so",
+        "ka"
+      ],
+      [
+        "▁pezen",
+        "so"
+      ],
+      [
+        "▁pemi",
+        "ch"
+      ],
+      [
+        "▁zen",
+        "lo"
+      ],
+      [
+        "▁da",
+        "kami"
+      ],
+      [
+        "▁daka",
+        "mi"
+      ],
+      [
+        "▁dane",
+        "ch"
+      ],
+      [
+        "▁pech",
+        "pe"
+      ],
+      [
+        "▁lozen",
+        "ne"
+      ],
+      [
+        "▁rato",
+        "pe"
+      ],
+      [
+        "▁rine",
+        "tu"
+      ],
+      [
+        "▁zengu",
+        "ka"
+      ],
+      [
+        "▁tomi",
+        "gu"
+      ],
+      [
+        "▁guka",
+        "gu"
+      ],
+      [
+        "▁kada",
+        "to"
+      ],
+      [
+        "▁lope",
+        "pe"
+      ],
+      [
+        "▁lotu",
+        "gu"
+      ],
+      [
+        "▁migu",
+        "ne"
+      ],
+      [
+        "▁nemi",
+        "so"
+      ],
+      [
+        "▁rigu",
+        "ne"
+      ],
+      [
+        "▁riso",
+        "gu"
+      ],
+      [
+        "▁sori",
+        "fin"
+      ],
+      [
+        "▁zench",
+        "so"
+      ],
+      [
+        "▁lo",
+        "ka"
+      ],
+      [
+        "▁lotu",
+        "to"
+      ],
+      [
+        "▁nene",
+        "ka"
+      ],
+      [
+        "▁tufin",
+        "so"
+      ],
+      [
+        "▁gune",
+        "pe"
+      ],
+      [
+        "▁tori",
+        "tu"
+      ],
+      [
+        "▁sotu",
+        "fin"
+      ],
+      [
+        "▁ri",
+        "ka"
+      ],
+      [
+        "▁ri",
+        "zen"
+      ],
+      [
+        "▁loso",
+        "to"
+      ],
+      [
+        "▁pera",
+        "so"
+      ],
+      [
+        "▁rimi",
+        "so"
+      ],
+      [
+        "▁togu",
+        "da"
+      ],
+      [
+        "▁tuto",
+        "ch"
+      ],
+      [
+        "ka",
+        "da"
+      ],
+      [
+        "r",
+        "ine"
+      ],
+      [
+        "ri",
+        "ne"
+      ],
+      [
+        "▁ch",
+        "kada"
+      ],
+      [
+        "▁pepe",
+        "ch"
+      ],
+      [
+        "▁pepe",
+        "pe"
+      ],
+      [
+        "▁chzen",
+        "so"
+      ],
+      [
+        "▁da",
+        "so"
+      ],
+      [
+        "▁",
+        "miri"
+      ],
+      [
+        "▁mi",
+        "ri"
+      ],
+      [
+        "▁loch",
+        "ra"
+      ],
+      [
+        "▁soda",
+        "to"
+      ],
+      [
+        "▁tugu",
+        "tu"
+      ],
+      [
+        "▁zengu",
+        "ra"
+      ],
+      [
+        "▁zentu",
+        "ra"
+      ],
+      [
+        "▁finka",
+        "ne"
+      ]
+    ]
+  }
+}

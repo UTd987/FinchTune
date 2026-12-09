@@ -23,6 +23,7 @@ import types
 import torch
 from torch import nn
 
+from .kernels._device import triton_ok
 from .kernels.cross_entropy import IGNORE_INDEX, fused_linear_cross_entropy
 from .kernels.glu import _ACTS, glu
 from .kernels.rms_norm import rms_norm
@@ -43,7 +44,11 @@ def _patch_rmsnorm(module):
     if eps is None or not isinstance(getattr(module, "weight", None), nn.Parameter):
         return False
 
+    original = module.forward
+
     def forward(self, x):
+        if not triton_ok(x):                               # e.g. model on CPU: HF code
+            return original(x)
         return rms_norm(x, self.weight, eps)
     module.forward = types.MethodType(forward, module)
     return True
@@ -67,7 +72,7 @@ def original_rope():
 def _make_rope(original):
     @functools.wraps(original)
     def apply_rotary_pos_emb(q, k, cos, sin, position_ids=None, unsqueeze_dim=1):
-        if (not _ROPE_ON[0] or unsqueeze_dim != 1 or cos.shape[-1] != q.shape[-1]
+        if (not _ROPE_ON[0] or not triton_ok(q) or unsqueeze_dim != 1 or cos.shape[-1] != q.shape[-1]
                 or q.dim() != 4):
             return original(q, k, cos, sin, unsqueeze_dim=unsqueeze_dim)
         return fast_rope(q, k, cos.to(q.dtype), sin.to(q.dtype))
@@ -137,6 +142,8 @@ def _patch_mlp(module, act):
     original = module.forward
 
     def forward(self, x):
+        if not triton_ok(x):
+            return original(x)
         ws = [_weights_of(getattr(self, n), x.dtype) for n in ("gate_proj", "up_proj", "down_proj")]
         if any(w is None for w in ws) or any(w.bias is not None for w in ws):
             return original(x)

@@ -85,6 +85,29 @@ for prompts in prompt_batches:
 | 10 | GRPO: loss variants, readable loop, TRL wrapper | `rl/grpo.py` | [10](docs/10-grpo.md) |
 | 11 | `finch` CLI + Colab notebooks | `cli.py`, `notebooks/` | this README |
 
+## Benchmarks (Tesla T4, free Colab)
+
+**LoRA training, same model, data and settings** (`bench_train.py`, Qwen2.5-0.5B, r=16, batch 4 × 1024 tokens):
+
+| | tokens/s | peak GPU memory |
+|---|---|---|
+| HF + PEFT | 599 | 8.77 GB |
+| **finchtune** | **617** | **2.88 GB** |
+| | 1.03x | **3.0x less** |
+
+First-step loss is identical (13.4601 vs 13.4600). Today the win is **memory, not speed**: at this size the matmuls dominate. Use the freed memory for bigger batches or longer context.
+
+**Kernels vs PyTorch eager** (bf16):
+
+| Kernel | forward | backward | memory |
+|---|---|---|---|
+| RMSNorm (hidden 1k–8k) | 9.6–10.1x | 10–17x | about 230 GB/s, ~70% of T4 peak |
+| RoPE (Llama-3-8B heads, seq 512–4k) | 4.2–4.8x | 6.8–7.8x | |
+| SwiGLU / GeGLU (8k × 14336) | 6.7–6.9x | 5.4x | 3.29 → 0.94 GB |
+| Linear + cross-entropy (8k tokens × 128k vocab) | fwd+bwd 1.06x | | **12.6 → 1.4 GB** (standard nearly OOMs on 15 GB) |
+
+Reproduce: [`notebooks/02_benchmarks.ipynb`](notebooks/02_benchmarks.ipynb).
+
 ## What's verified (and what isn't yet)
 
 Verified by the test suite (100+ tests):
@@ -97,7 +120,7 @@ Verified by the test suite (100+ tests):
 - GRPO **learns**: on a toy reward, mean reward goes from 0.27 to about 0.9 in 30 steps.
 - The CLI trains, saves and re-exports, end to end.
 
-**Not yet measured:** GPU speed and memory numbers. The tests run on CPU through Triton's interpreter, which checks correctness only. Run [`notebooks/02_benchmarks.ipynb`](notebooks/02_benchmarks.ipynb) on a GPU to get them. The bf16 GPU tests are skipped on CPU.
+**Not yet:** a training speedup. Kernels are 4–17x faster in isolation, but end-to-end LoRA training is at parity on a 0.5B model. CI runs the tests on CPU through Triton's interpreter. On a GPU, the same tests run the compiled kernels.
 
 ## Develop
 

@@ -110,3 +110,15 @@ def test_fast_paths_actually_run(monkeypatch):
     assert calls["lora_mlp"] == L
     assert calls["lora_linear"] == 4 * L          # q, k, v, o (qwen2 has qkv bias)
     assert calls["fused_linear_cross_entropy"] == 1
+
+
+def test_cpu_model_falls_back_without_interpreter(monkeypatch):
+    """A patched model on CPU must run HF code, not crash, when Triton can't run (GPU box, no interpreter)."""
+    monkeypatch.delenv("TRITON_INTERPRET", raising=False)
+    ref = tiny_model("llama").cpu()
+    fast = copy.deepcopy(ref)
+    patch_model(fast)
+    inp = {k: v.cpu() for k, v in batch().items()}
+    with original_rope():
+        expected = ref(**inp).loss
+    torch.testing.assert_close(fast(**inp).loss, expected, rtol=1e-4, atol=1e-4)

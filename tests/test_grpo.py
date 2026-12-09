@@ -3,7 +3,7 @@ import torch
 
 from finchtune.rl.grpo import GRPOConfig, GRPOLoop, group_advantages, grpo_loss, token_logprobs
 from finchtune.patcher import original_rope
-from tiny_models import randomize_lora_B, sp_tokenizer, tiny_model
+from tiny_models import DEVICE, randomize_lora_B, sp_tokenizer, tiny_model
 
 TARGETS = ["q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj"]
 
@@ -59,7 +59,7 @@ def test_loss_types_run(loss_type):
 
 def test_token_logprobs_matches_full_softmax():
     model = tiny_model("llama")
-    ids = torch.randint(0, 320, (2, 12))
+    ids = torch.randint(0, 320, (2, 12), device=DEVICE)
     am = torch.ones_like(ids)
     with original_rope():
         lp = token_logprobs(model, ids, am, logits_to_keep=5, chunk=3)
@@ -131,6 +131,6 @@ def test_trl_grpo_trainer_with_patched_model(tmp_path):
     trainer = make_trl_grpo_trainer(
         model, tok, [zen], ds, output_dir=str(tmp_path / "out"), per_device_train_batch_size=4,
         num_generations=4, max_completion_length=6, max_steps=2, report_to="none", logging_steps=1,
-        use_cpu=True, bf16=False, learning_rate=1e-3)
+        use_cpu=not torch.cuda.is_available(), bf16=False, learning_rate=1e-3)
     out = trainer.train()
     assert torch.isfinite(torch.tensor(out.training_loss))

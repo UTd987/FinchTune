@@ -2,7 +2,7 @@
 
 Every Llama-family MLP is:
     out = down_proj( act(gate_proj(x)) * up_proj(x) )
-          \_______________  h  _______________/
+          |______________  h  ______________|
 
 With e = gate_proj(x) and g = up_proj(x):
     h = act(e) * g

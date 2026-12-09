@@ -9,7 +9,7 @@ import torch
 
 from finchtune.export import find_llama_cpp, merge_lora, save_gguf, save_lora, save_merged
 from finchtune.patcher import original_rope
-from tiny_models import batch, randomize_lora_B, sp_tokenizer, tiny_model
+from tiny_models import DEVICE, batch, randomize_lora_B, sp_tokenizer, tiny_model
 
 TARGETS = ["q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj"]
 
@@ -50,7 +50,7 @@ def test_save_merged_reload(tmp_path):
     expected = _logits(peft_model, ids)
     save_merged(peft_model, None, tmp_path / "m", dtype=torch.float32)
     reloaded = AutoModelForCausalLM.from_pretrained(tmp_path / "m", dtype=torch.float32,
-                                                    attn_implementation="eager").eval()
+                                                    attn_implementation="eager").to(DEVICE).eval()
     torch.testing.assert_close(_logits(reloaded, ids), expected, rtol=1e-4, atol=1e-4)
 
 
@@ -112,7 +112,7 @@ def test_gguf_f32_generation_matches_hf(tmp_path):
     tok = _sp_tokenizer(tmp_path)
     model = _lora(tiny_model("llama", bos_token_id=1, eos_token_id=2))
     prompt = "kari tofin zen"
-    ids = torch.tensor([[tok.bos_token_id] + tok(prompt).input_ids])   # llama.cpp adds BOS
+    ids = torch.tensor([[tok.bos_token_id] + tok(prompt).input_ids], device=DEVICE)   # llama.cpp adds BOS
     with torch.no_grad(), original_rope():
         out = model.generate(input_ids=ids, max_new_tokens=10, do_sample=False)
     hf_text = tok.decode(out[0], skip_special_tokens=True)

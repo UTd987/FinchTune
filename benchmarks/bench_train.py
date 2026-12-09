@@ -84,6 +84,22 @@ def run(args, finch):
     return tok_s, peak, losses
 
 
+def safe_run(args, finch):
+    """run(), but an out-of-memory error is a result ("OOM"), not a crash."""
+    oom = False
+    try:
+        return run(args, finch)
+    except torch.cuda.OutOfMemoryError:
+        oom = True                                       # leave the except block so the traceback
+    finally:                                             # (and the tensors it pins) can be freed
+        gc.collect()
+        if torch.cuda.is_available():
+            torch.cuda.empty_cache()
+    if oom:
+        print(f"{'finchtune' if finch else 'HF + PEFT'}: out of memory")
+        return "OOM"
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--model", default="Qwen/Qwen2.5-0.5B")
@@ -92,21 +108,26 @@ def main():
     ap.add_argument("--seq", type=int, default=1024)
     ap.add_argument("--steps", type=int, default=20)
     ap.add_argument("--warmup", type=int, default=3)
+    ap.add_argument("--only", choices=["hf", "finch"], default=None, help="run just one side")
     args = ap.parse_args()
     if args.tiny:
         args.batch, args.seq = min(args.batch, 2), min(args.seq, 64)
         args.warmup = min(args.warmup, 1)
 
-    base = run(args, finch=False)
-    fast = run(args, finch=True)
+    base = safe_run(args, finch=False) if args.only in (None, "hf") else None
+    fast = safe_run(args, finch=True) if args.only in (None, "finch") else None
     from finchtune.hardware import default_dtype
     dt = "float32" if args.tiny else str(default_dtype()).replace("torch.", "")
     print(f"\nmodel={'tiny' if args.tiny else args.model} dtype={dt} batch={args.batch} seq={args.seq} steps={args.steps}")
     print(f"{'':>14} {'tokens/s':>10} {'peak GB':>8}")
-    print(f"{'HF + PEFT':>14} {base[0]:>10.0f} {base[1]:>8.2f}")
-    print(f"{'finchtune':>14} {fast[0]:>10.0f} {fast[1]:>8.2f}")
-    print(f"{'ratio':>14} {fast[0] / base[0]:>9.2f}x {fast[1] / base[1] if base[1] == base[1] else float('nan'):>7.2f}x")
-    print(f"first-step loss  HF {base[2][0]:.4f} | finch {fast[2][0]:.4f}  (should match)")
+    for name, r in [("HF + PEFT", base), ("finchtune", fast)]:
+        if r == "OOM":
+            print(f"{name:>14} {'OUT OF MEMORY':>19}")
+        elif r is not None:
+            print(f"{name:>14} {r[0]:>10.0f} {r[1]:>8.2f}")
+    if isinstance(base, tuple) and isinstance(fast, tuple):
+        print(f"{'ratio':>14} {fast[0] / base[0]:>9.2f}x {fast[1] / base[1] if base[1] == base[1] else float('nan'):>7.2f}x")
+        print(f"first-step loss  HF {base[2][0]:.4f} | finch {fast[2][0]:.4f}  (should match)")
     if not torch.cuda.is_available():
         print("NOTE: no GPU - finch kernels ran in Triton's CPU interpreter, so speed is meaningless here.")
 

@@ -110,7 +110,7 @@ These numbers were measured in **bf16, which the T4 only emulates**. The benchma
 
 ## What's verified (and what isn't yet)
 
-Verified by the test suite (100+ tests):
+Verified by the test suite (110+ tests). The **full suite passes on a Tesla T4** with compiled Triton kernels (111 passed; the 3 GGUF tests skip there without llama.cpp), and on CPU in CI:
 - Every kernel matches PyTorch in forward and backward.
 - Patched Llama, Mistral, Qwen2 and Qwen3 match unpatched HF/PEFT on loss and every gradient, in full fine-tune and LoRA, patched before or after PEFT. Greedy generation is identical.
 - A guard test fails if any fast path silently falls back to HF code.

@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "finchtune"
+version = "0.0.1"
+description = "Fast LLM fine-tuning you can read in a weekend."
+readme = "README.md"
+license = { text = "Apache-2.0" }
+requires-python = ">=3.10"
+dependencies = ["torch>=2.4", "triton>=3.0"]
+
+[project.optional-dependencies]
+train = ["transformers", "peft", "trl", "datasets", "bitsandbytes"]
+dev = ["pytest"]
+
+[tool.setuptools.packages.find]
+include = ["finchtune*"]
